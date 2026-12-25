@@ -27,6 +27,8 @@ technology radars.
 It allows you to track changes in your company's technology stack over time,
 visualizing technologies by categories and adoption status.
 
+Website with a live demo: https://ekalinin.github.io/terago/
+
 ## Key Features
 
 - Generate technology radars in HTML format from YAML files
