@@ -775,3 +775,19 @@ func TestConvertTechnologiesToEntries(t *testing.T) {
 		})
 	}
 }
+
+func TestBuildChangesTableRenamed(t *testing.T) {
+	tech := core.Technology{Name: "New", PreviousName: "Old", Ring: "Adopt", Quadrant: "Tools", IsRenamed: true}
+
+	html := buildChangesTable([]core.Technology{tech}, core.Meta{})
+	if !strings.Contains(html, ">RENAMED: Old → New</td>") {
+		t.Errorf("Expected rename status, got: %s", html)
+	}
+
+	tech.IsMoved = true
+	tech.PreviousRing = "Trial"
+	html = buildChangesTable([]core.Technology{tech}, core.Meta{})
+	if !strings.Contains(html, ">RENAMED: Old → New, MOVED: Trial → Adopt</td>") {
+		t.Errorf("Expected rename and move status, got: %s", html)
+	}
+}

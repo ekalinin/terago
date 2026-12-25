@@ -111,14 +111,14 @@ func convertTechnologiesToEntries(technologies []core.Technology, meta core.Meta
 	return entries
 }
 
-// buildChangesTable creates HTML rows for changed, new, or deleted technologies
+// buildChangesTable creates HTML rows for changed, new, renamed, or deleted technologies
 // Returns only tbody content (without table structure and headers)
 func buildChangesTable(technologies []core.Technology, meta core.Meta) string {
 	var changedTechs []core.Technology
 
-	// Filter technologies that are new, moved, or deleted
+	// Filter technologies that are new, moved, renamed, or deleted
 	for _, tech := range technologies {
-		if tech.IsNew || tech.IsMoved || tech.IsDeleted {
+		if tech.IsNew || tech.IsMoved || tech.IsRenamed || tech.IsDeleted {
 			changedTechs = append(changedTechs, tech)
 		}
 	}
@@ -137,8 +137,15 @@ func buildChangesTable(technologies []core.Technology, meta core.Meta) string {
 			status = "DELETED from " + tech.Ring
 		} else if tech.IsNew {
 			status = "NEW"
-		} else if tech.IsMoved {
-			status = "MOVED: " + tech.PreviousRing + " → " + tech.Ring
+		} else {
+			var changes []string
+			if tech.IsRenamed {
+				changes = append(changes, "RENAMED: "+tech.PreviousName+" → "+tech.Name)
+			}
+			if tech.IsMoved {
+				changes = append(changes, "MOVED: "+tech.PreviousRing+" → "+tech.Ring)
+			}
+			status = strings.Join(changes, ", ")
 		}
 
 		html.WriteString("\n\t\t\t\t\t<tr>")

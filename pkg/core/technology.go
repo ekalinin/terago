@@ -9,10 +9,13 @@ type Technology struct {
 	Quadrant    string `yaml:"quadrant"`
 	Description string `yaml:"description"`
 	Info        string `yaml:"info,omitempty"`
+	// Name of the technology in the previous snapshot, if it was renamed
+	PreviousName string `yaml:"previous_name,omitempty"`
 	// Used for tracking changes between periods
 	IsNew        bool   `yaml:"-"`
 	IsMoved      bool   `yaml:"-"`
 	IsDeleted    bool   `yaml:"-"`
+	IsRenamed    bool   `yaml:"-"`
 	PreviousRing string `yaml:"-"`
 }
 
