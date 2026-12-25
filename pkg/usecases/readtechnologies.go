@@ -117,6 +117,10 @@ func markChanges(current *[]core.Technology, previous []core.Technology) {
 	// Create a map of previous technologies for quick lookup
 	previousMap := make(map[string]core.Technology)
 	for _, tech := range previous {
+		// Skip technologies that were already deleted in the previous period
+		if tech.IsDeleted {
+			continue
+		}
 		previousMap[tech.Name] = tech
 	}
 
@@ -142,7 +146,7 @@ func markChanges(current *[]core.Technology, previous []core.Technology) {
 
 	// Find deleted technologies (in previous but not in current)
 	for _, prevTech := range previous {
-		if !currentMap[prevTech.Name] {
+		if !prevTech.IsDeleted && !currentMap[prevTech.Name] {
 			// This technology was deleted
 			deletedTech := prevTech
 			deletedTech.IsDeleted = true
