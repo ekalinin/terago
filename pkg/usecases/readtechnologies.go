@@ -112,6 +112,7 @@ func readTechnologiesFile(filePath string, meta core.Meta) (core.TechnologiesFil
 }
 
 // markChanges compares current technologies with previous ones and marks changes.
+// Technologies are matched by name, then by previous_name (renamed technologies).
 // It also appends deleted technologies (present in previous but not in current) to the current slice.
 func markChanges(current *[]core.Technology, previous []core.Technology) {
 	// Create a map of previous technologies for quick lookup
@@ -126,11 +127,24 @@ func markChanges(current *[]core.Technology, previous []core.Technology) {
 
 	// Create a map of current technologies to track which ones were found
 	currentMap := make(map[string]bool)
+	for _, tech := range *current {
+		currentMap[tech.Name] = true
+	}
+
+	// Old names of the renamed technologies
+	renamedFrom := make(map[string]bool)
 
 	// Check each current technology
 	for i, tech := range *current {
-		currentMap[tech.Name] = true
 		prevTech, exists := previousMap[tech.Name]
+		// It's a rename only if the old name is gone and not claimed by another technology
+		if !exists && !currentMap[tech.PreviousName] && !renamedFrom[tech.PreviousName] {
+			prevTech, exists = previousMap[tech.PreviousName]
+			if exists {
+				(*current)[i].IsRenamed = true
+				renamedFrom[tech.PreviousName] = true
+			}
+		}
 		if exists {
 			// Technology existed before, check if ring changed
 			if prevTech.Ring != tech.Ring {
@@ -146,12 +160,13 @@ func markChanges(current *[]core.Technology, previous []core.Technology) {
 
 	// Find deleted technologies (in previous but not in current)
 	for _, prevTech := range previous {
-		if !prevTech.IsDeleted && !currentMap[prevTech.Name] {
+		if !prevTech.IsDeleted && !currentMap[prevTech.Name] && !renamedFrom[prevTech.Name] {
 			// This technology was deleted
 			deletedTech := prevTech
 			deletedTech.IsDeleted = true
 			deletedTech.IsNew = false
 			deletedTech.IsMoved = false
+			deletedTech.IsRenamed = false
 			*current = append(*current, deletedTech)
 		}
 	}

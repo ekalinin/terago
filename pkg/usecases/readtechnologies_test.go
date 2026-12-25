@@ -510,3 +510,100 @@ func TestReadTechnologiesFilesDeletedReportedOnce(t *testing.T) {
 		})
 	}
 }
+
+func TestMarkChangesRenamed(t *testing.T) {
+	oldTech := core.Technology{Name: "Old", Ring: "Trial", Quadrant: "Tools"}
+
+	tests := []struct {
+		name     string
+		current  []core.Technology
+		previous []core.Technology
+		want     []core.Technology
+	}{
+		{
+			name:     "Renamed",
+			current:  []core.Technology{{Name: "New", PreviousName: "Old", Ring: "Trial"}},
+			previous: []core.Technology{oldTech},
+			want:     []core.Technology{{Name: "New", IsRenamed: true}},
+		},
+		{
+			name:     "Renamed and moved",
+			current:  []core.Technology{{Name: "New", PreviousName: "Old", Ring: "Adopt"}},
+			previous: []core.Technology{oldTech},
+			want:     []core.Technology{{Name: "New", IsRenamed: true, IsMoved: true, PreviousRing: "Trial"}},
+		},
+		{
+			name:     "Letter case changed",
+			current:  []core.Technology{{Name: "OLD", PreviousName: "Old", Ring: "Trial"}},
+			previous: []core.Technology{oldTech},
+			want:     []core.Technology{{Name: "OLD", IsRenamed: true}},
+		},
+		{
+			name:     "Previous name not found",
+			current:  []core.Technology{{Name: "New", PreviousName: "Unknown", Ring: "Trial"}},
+			previous: []core.Technology{oldTech},
+			want:     []core.Technology{{Name: "New", IsNew: true}, {Name: "Old", IsDeleted: true}},
+		},
+		{
+			name: "Old name still in current",
+			current: []core.Technology{
+				{Name: "New", PreviousName: "Old", Ring: "Trial"},
+				{Name: "Old", Ring: "Trial"},
+			},
+			previous: []core.Technology{oldTech},
+			want:     []core.Technology{{Name: "New", IsNew: true}, {Name: "Old"}},
+		},
+		{
+			name: "Same previous name used twice",
+			current: []core.Technology{
+				{Name: "New1", PreviousName: "Old", Ring: "Trial"},
+				{Name: "New2", PreviousName: "Old", Ring: "Trial"},
+			},
+			previous: []core.Technology{oldTech},
+			want:     []core.Technology{{Name: "New1", IsRenamed: true}, {Name: "New2", IsNew: true}},
+		},
+		{
+			name:     "New name already in previous",
+			current:  []core.Technology{{Name: "New", PreviousName: "Old", Ring: "Trial"}},
+			previous: []core.Technology{oldTech, {Name: "New", Ring: "Trial"}},
+			want:     []core.Technology{{Name: "New"}, {Name: "Old", IsDeleted: true}},
+		},
+		{
+			name:     "Previous name was already deleted",
+			current:  []core.Technology{{Name: "New", PreviousName: "Old", Ring: "Trial"}},
+			previous: []core.Technology{{Name: "Old", Ring: "Trial", IsDeleted: true}},
+			want:     []core.Technology{{Name: "New", IsNew: true}},
+		},
+		{
+			name:     "Deleted after rename",
+			current:  nil,
+			previous: []core.Technology{{Name: "New", PreviousName: "Old", Ring: "Trial", IsRenamed: true}},
+			want:     []core.Technology{{Name: "New", IsDeleted: true}},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			current := tt.current
+			markChanges(&current, tt.previous)
+
+			if len(current) != len(tt.want) {
+				t.Fatalf("Expected %d technologies, got %d: %+v", len(tt.want), len(current), current)
+			}
+			for i, want := range tt.want {
+				// Compare only the name and the change tracking fields
+				got := core.Technology{
+					Name:         current[i].Name,
+					IsNew:        current[i].IsNew,
+					IsMoved:      current[i].IsMoved,
+					IsDeleted:    current[i].IsDeleted,
+					IsRenamed:    current[i].IsRenamed,
+					PreviousRing: current[i].PreviousRing,
+				}
+				if got != want {
+					t.Errorf("Technology #%d: expected %+v, got %+v", i, want, got)
+				}
+			}
+		})
+	}
+}

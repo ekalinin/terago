@@ -30,7 +30,7 @@ visualizing technologies by categories and adoption status.
 ## Key Features
 
 - Generate technology radars in HTML format from YAML files
-- Track technology changes between periods (new, moved technologies)
+- Track technology changes between periods (new, moved, renamed technologies)
 - Customizable technology categories (quadrants) and statuses (rings)
 - Integration with templates for flexible appearance customization
 - Multilingual support
@@ -407,6 +407,24 @@ technologies:
     quadrant: "Frameworks"
     description: "A library for building user interfaces"
 ```
+
+**Renamed technologies**: Technologies are matched between snapshots by `name`. If a technology was renamed, specify its old name in the optional `previous_name` field:
+
+```yaml
+technologies:
+  - name: "New Name"
+    previous_name: "Old Name"
+    ring: "Adopt"
+    quadrant: "Languages"
+    description: "Some technology"
+```
+
+With `--add-changes`, it is shown as `RENAMED: Old Name → New Name` instead of `NEW` and `DELETED`. If the ring changed too, the move is also shown.
+
+`previous_name` is ignored if:
+- the previous snapshot already contains `name` or doesn't contain `previous_name`, so the field can stay in later snapshots
+- the current snapshot still contains a technology with the old name
+- another technology above in the file has the same `previous_name`
 
 ## Project Structure
 
