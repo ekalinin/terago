@@ -454,3 +454,59 @@ func TestMarkChangesDeletedTechnologyPreservesOriginalData(t *testing.T) {
 		t.Error("Expected IsMoved=false for deleted technology")
 	}
 }
+
+func TestReadTechnologiesFilesDeletedReportedOnce(t *testing.T) {
+	// Perl is deleted in the 2nd snapshot, still absent in the 3rd and re-added in the 4th
+	const (
+		goTech   = "  - {name: Go, ring: Adopt, quadrant: Languages, description: Go}\n"
+		perlTech = "  - {name: Perl, ring: Hold, quadrant: Languages, description: Perl}\n"
+	)
+	snapshots := []struct {
+		date        string
+		content     string
+		wantPerl    bool
+		wantNew     bool
+		wantDeleted bool
+	}{
+		{date: "20250101", content: goTech + perlTech, wantPerl: true, wantNew: true},
+		{date: "20250401", content: goTech, wantPerl: true, wantDeleted: true},
+		{date: "20250701", content: goTech},
+		{date: "20251001", content: goTech + perlTech, wantPerl: true, wantNew: true},
+	}
+
+	testDir := t.TempDir()
+	for _, s := range snapshots {
+		if err := os.WriteFile(testDir+"/"+s.date+".yaml", []byte("technologies:\n"+s.content), 0644); err != nil {
+			t.Fatalf("Failed to create test file: %v", err)
+		}
+	}
+
+	files, err := ReadTechnologiesFiles(testDir, core.NewMeta("Test Radar", "Test Description", nil, nil))
+	if err != nil {
+		t.Fatalf("ReadTechnologiesFiles returned error: %v", err)
+	}
+	if len(files) != len(snapshots) {
+		t.Fatalf("Expected %d files, got %d", len(snapshots), len(files))
+	}
+
+	for i, s := range snapshots {
+		t.Run(s.date, func(t *testing.T) {
+			found := false
+			for _, tech := range files[i].Technologies {
+				if tech.Name != "Perl" {
+					continue
+				}
+				found = true
+				if tech.IsNew != s.wantNew {
+					t.Errorf("Expected IsNew=%v, got %v", s.wantNew, tech.IsNew)
+				}
+				if tech.IsDeleted != s.wantDeleted {
+					t.Errorf("Expected IsDeleted=%v, got %v", s.wantDeleted, tech.IsDeleted)
+				}
+			}
+			if found != s.wantPerl {
+				t.Errorf("Expected Perl present=%v, got %v", s.wantPerl, found)
+			}
+		})
+	}
+}
