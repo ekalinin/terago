@@ -4,6 +4,7 @@ BUILD_DIR=build
 DIST_DIR=dist
 TEST_INPUT_DIR=test/test_input
 TEST_OUTPUT_DIR=test/test_output
+SITE_DIR=$(BUILD_DIR)/site
 TEMPLATE_PATH=pkg/radar/radar.html
 META_PATH=$(TEST_INPUT_DIR)/meta.yaml
 RADAR_PKG_DIR=pkg/radar
@@ -55,6 +56,17 @@ run:
 	./$(BUILD_DIR)/$(BINARY_NAME) generate --input $(TEST_INPUT_DIR) --output $(TEST_OUTPUT_DIR) --template $(TEMPLATE_PATH) --add-changes --force
 	@echo "Test completed. Results in directory: $(TEST_OUTPUT_DIR)"
 	@echo "Open result: open $(TEST_OUTPUT_DIR)/*.html"
+
+# Build landing page with demo radars
+.PHONY: site
+site: build
+	@echo "Building site..."
+	@rm -rf $(SITE_DIR)
+	@mkdir -p $(SITE_DIR)
+	@cp -R site/. $(SITE_DIR)
+	./$(BUILD_DIR)/$(BINARY_NAME) generate --input $(TEST_INPUT_DIR) --output $(SITE_DIR)/demo --add-changes --embed-libs
+	@cp $(TEST_INPUT_DIR)/*.yaml $(SITE_DIR)/demo
+	@echo "Site completed: $(SITE_DIR)"
 
 # List radars
 list: build
@@ -220,6 +232,7 @@ help:
 	@echo "  test               - Build and run on test data"
 	@echo "  test-unit          - Run unit tests"
 	@echo "  run                - Run on test data (without rebuilding)"
+	@echo "  site               - Build landing page with demo radars"
 	@echo "  deps               - Install dependencies"
 	@echo "  fmt                - Format code"
 	@echo "  vet                - Check code"
