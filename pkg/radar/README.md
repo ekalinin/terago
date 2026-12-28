@@ -5,6 +5,8 @@ This package contains embedded resources for technology radar visualization.
 ## Files
 
 - `radar.html` - HTML template for radar visualization
+- `timeline.html` - HTML template for the page with radars of all dates (`--timeline`)
+- `timeline.js` - JavaScript for the date switcher and animated transitions of the timeline page
 - `showDescription.js` - JavaScript for showing technology descriptions in modal
 - `d3.min.js` - D3.js library for data visualization (minified)
 - `radar.min.js` - Zalando Tech Radar library for radar visualization (minified)

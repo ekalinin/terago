@@ -64,7 +64,7 @@ site: build
 	@rm -rf $(SITE_DIR)
 	@mkdir -p $(SITE_DIR)
 	@cp -R site/. $(SITE_DIR)
-	./$(BUILD_DIR)/$(BINARY_NAME) generate --input $(TEST_INPUT_DIR) --output $(SITE_DIR)/demo --add-changes --embed-libs
+	./$(BUILD_DIR)/$(BINARY_NAME) generate --input $(TEST_INPUT_DIR) --output $(SITE_DIR)/demo --add-changes --embed-libs --timeline
 	@cp $(TEST_INPUT_DIR)/*.yaml $(SITE_DIR)/demo
 	@echo "Site completed: $(SITE_DIR)"
 
