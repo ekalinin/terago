@@ -13,3 +13,9 @@ var D3JS string
 
 //go:embed radar.min.js
 var RadarJS string
+
+//go:embed timeline.html
+var TimelineHTML string
+
+//go:embed timeline.js
+var TimelineJS string

@@ -22,6 +22,7 @@ func generateCommand(args []string) {
 	addChanges := fs.Bool("add-changes", false, "add table with description of changed or new technologies")
 	skipFirstRadarChanges := fs.Bool("skip-first-radar-changes", true, "skip changes table for the first (earliest) radar (default: true)")
 	embedLibs := fs.Bool("embed-libs", false, "embed JavaScript libraries in HTML instead of loading from CDN")
+	timeline := fs.Bool("timeline", false, "also generate timeline.html with radars of all dates on a single page")
 
 	fs.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage:\n")
@@ -69,6 +70,19 @@ func generateCommand(args []string) {
 	}
 	if err := generator.Do(); err != nil {
 		log.Fatalf("Failed to generate radar: %v", err)
+	}
+
+	// Generate a single page with all radars
+	if *timeline {
+		timelineGenerator := usecases.GenerateTimeline{
+			OutputDir: *outputDir,
+			Files:     files,
+			Meta:      meta,
+			Verbose:   *verbose,
+		}
+		if err := timelineGenerator.Do(); err != nil {
+			log.Fatalf("Failed to generate timeline: %v", err)
+		}
 	}
 
 	if *verbose {

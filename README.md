@@ -33,6 +33,7 @@ Website with a live demo: https://ekalinin.github.io/terago/
 
 - Generate technology radars in HTML format from YAML files
 - Track technology changes between periods (new, moved, renamed technologies)
+- Show radars of all dates on a single page with animated transitions
 - Customizable technology categories (quadrants) and statuses (rings)
 - Integration with templates for flexible appearance customization
 - Multilingual support
@@ -136,6 +137,21 @@ You can combine both flags:
 - `--add-changes` - add table with description of changed or new technologies
 - `--skip-first-radar-changes` - skip changes table for the first (earliest) radar (default: true)
 - `--embed-libs` - embed JavaScript libraries (D3.js and tech-radar) in HTML instead of loading from CDN
+- `--timeline` - also generate `timeline.html` with radars of all dates on a single page
+
+**Timeline**: With the `--timeline` flag, TeraGo generates `timeline.html` in addition to the regular pages:
+
+```bash
+./terago generate --input ./test/test_input --output ./output --timeline
+```
+
+The page has a date switcher, technologies move between rings with animation. Details:
+- the page contains all data and doesn't use external libraries, so it works offline without `--embed-libs`
+- the page is regenerated on each run, even without `--force`
+- a technology has the same number on all dates, so the numbers differ from the regular pages and may have gaps
+- changes are always shown, relative to the previous date
+- `--template` and `--include-links` don't affect this page
+- exactly 4 quadrants and 4 rings are required
 
 ### List Command
 

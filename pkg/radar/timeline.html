@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .Title }}</title>
+    <style>
+        body {
+            font-family: helvetica, arial, 'Source Sans Pro', sans-serif;
+            max-width: 1450px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+
+        h1 {
+            margin: 0 0 15px;
+            font-size: 30px;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .dates button {
+            padding: 6px 12px;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+            background: #fff;
+        }
+
+        .dates button[aria-pressed="true"] {
+            border-color: #333;
+            background: #333;
+            color: #fff;
+        }
+
+        .radar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 820px) minmax(0, 1fr);
+            grid-template-areas: "q2 chart q3" "q1 chart q0";
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        #chart {
+            grid-area: chart;
+            width: 100%;
+        }
+
+        .grid {
+            fill: none;
+            stroke: #dddde0;
+        }
+
+        .ring-name {
+            font-size: 42px;
+            font-weight: bold;
+            text-anchor: middle;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .blip {
+            cursor: pointer;
+            transition: transform 1s ease-in-out, opacity 0.5s;
+        }
+
+        .blip.gone {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .blip path {
+            transition: fill 1s;
+        }
+
+        .blip.active path {
+            stroke: #333;
+            stroke-width: 2;
+        }
+
+        .blip text {
+            font-size: 9px;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .quadrant h2 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .quadrant h3 {
+            margin: 10px 0 4px;
+            font-size: 12px;
+        }
+
+        .quadrant h3::before {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 6px;
+            border-radius: 50%;
+            background: var(--ring-color);
+        }
+
+        .quadrant ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .quadrant li button {
+            padding: 2px 4px;
+            border: 0;
+            border-radius: 2px;
+            background: none;
+            font-size: 12px;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .quadrant li button.active {
+            background: #333;
+            color: #fff;
+        }
+
+        .legend,
+        .footer {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .legend {
+            text-align: center;
+        }
+
+        .changes h2 {
+            font-size: 20px;
+        }
+
+        .changes li {
+            margin: 4px 0;
+        }
+
+        dialog {
+            width: 80%;
+            max-width: 600px;
+            padding: 30px;
+            border: 1px solid #888;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        dialog h2 {
+            margin-top: 0;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 1000px) {
+            .radar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-areas: "chart chart" "q2 q3" "q1 q0";
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .blip,
+            .blip path {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>{{ .Title }}</h1>
+    <div class="dates" id="dates" role="group" aria-label="Radar date"></div>
+
+    <div class="radar" id="radar">
+        <svg id="chart" viewBox="-405 -405 810 810" role="img" aria-label="Technology radar"></svg>
+    </div>
+    <p class="legend">▲ moved up &nbsp; ▼ moved down &nbsp; ★ new &nbsp; ⬤ no change</p>
+
+    <div class="changes">
+        <h2>Changes in this Radar</h2>
+        <ul id="changes" aria-live="polite"></ul>
+    </div>
+
+    <p class="footer">Generated at {{ .GeneratedAt }} by
+        <a href="https://github.com/ekalinin/terago">terago</a>@{{ .Version }}</p>
+
+    <dialog id="description" aria-labelledby="description-title">
+        <h2 id="description-title"></h2>
+        <p id="description-text"></p>
+        <form method="dialog"><button>Close</button></form>
+    </dialog>
+
+    <script>
+        var timeline = {{ .TimelineJSON }};
+        var rings = {{ .RingsJSON }};
+        var quadrants = {{ .QuadrantsJSON }};
+
+        {{ .TimelineJS }}
+    </script>
+</body>
+
+</html>
